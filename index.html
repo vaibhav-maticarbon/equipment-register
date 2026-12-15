@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equipment register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f7f6; --surface:#ffffff; --ink:#20262a; --soft:#5d666c; --faint:#9aa1a5;
+  --rule:#e3e6e7; --basalt:#33424b; --basalt-tint:#eef1f2; --short:#a5422c;
+  --r:6px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--basalt);outline-offset:2px;border-radius:4px}
+.page{max-width:1040px;margin:0 auto;padding:40px 24px 80px}
+
+/* head */
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-size:28px;font-weight:600;letter-spacing:-.01em;margin:0;line-height:1.15}
+.conn{margin-top:6px;color:var(--soft);font-size:14px}
+.conn a{color:var(--basalt);text-underline-offset:3px}
+.conn .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4f8a5f;margin-right:7px;vertical-align:1px}
+.acts{display:flex;gap:8px}
+.btn{border:1px solid var(--rule);background:var(--surface);border-radius:var(--r);padding:8px 14px;font-weight:500;font-size:14px}
+.btn:hover{border-color:#c9ced0}
+.btn.solid{background:var(--basalt);border-color:var(--basalt);color:#fff}
+.btn.solid:hover{background:#26333a}
+.btn.danger{color:var(--short)}
+.hint{color:var(--soft);font-size:14px;margin:22px 0 0;max-width:62ch}
+
+/* nav */
+nav{display:flex;gap:28px;border-bottom:1px solid var(--rule);margin:32px 0 0}
+nav button{padding:0 0 12px;color:var(--soft);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button[aria-current="true"]{color:var(--ink);border-color:var(--ink)}
+
+/* filter row */
+.bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:22px 0 10px}
+.search{flex:1;min-width:200px;border:1px solid var(--rule);background:var(--surface);border-radius:var(--r);padding:9px 12px}
+.filters{display:flex;gap:4px;background:var(--basalt-tint);padding:3px;border-radius:8px}
+.filters button{padding:6px 12px;border-radius:6px;color:var(--soft);font-size:14px}
+.filters button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--rule)}
+.filters b{font-weight:600;margin-left:4px}
+.track{height:3px;background:var(--rule);border-radius:2px;overflow:hidden;margin:0 0 6px}
+.track i{display:block;height:100%;background:var(--basalt);transition:width .35s ease}
+.newround{color:var(--soft);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+/* people list */
+.list{background:var(--surface);border:1px solid var(--rule);border-radius:10px}
+.row{display:grid;grid-template-columns:28px 170px 1fr 64px;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--rule)}
+.row:first-child{border-top:0}
+.tick{width:22px;height:22px;border-radius:50%;border:1.5px solid #c3c9cc;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.tick svg{opacity:0}
+.tick[aria-pressed="true"]{background:var(--basalt);border-color:var(--basalt)}
+.tick[aria-pressed="true"] svg{opacity:1}
+.who{font-weight:600;text-align:left}
+.who:hover{text-decoration:underline;text-underline-offset:3px}
+.row.asked .who{color:var(--faint);text-decoration:line-through}
+.items{display:flex;flex-wrap:wrap;gap:6px}
+.item{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--rule);color:var(--faint);background:var(--surface);transition:background .15s,color .15s}
+.item:hover{border-color:var(--basalt);color:var(--basalt)}
+.item.has{background:var(--basalt);border-color:var(--basalt);color:#fff}
+.item.has:hover{background:#26333a}
+.item.none{text-decoration:line-through}
+.count{text-align:right;color:var(--soft);font-size:14px;white-space:nowrap}
+.key{display:flex;gap:18px;color:var(--soft);font-size:13px;margin:12px 2px 0}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.key .k1::before{background:var(--basalt)}
+.key .k2::before{border:1px solid #c3c9cc}
+.empty{padding:40px 18px;text-align:center;color:var(--soft)}
+
+/* stock */
+.srow{display:grid;grid-template-columns:1.2fr 2fr 140px 60px;gap:18px;align-items:center;padding:16px 18px;border-top:1px solid var(--rule)}
+.srow:first-child{border-top:0}
+.sname{font-weight:600}
+.meter{height:6px;background:var(--basalt-tint);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--basalt)}
+.left{font-size:14px;color:var(--soft)}
+.left strong{font-size:20px;color:var(--ink);font-weight:600;margin-right:4px}
+.srow.out .left strong{color:var(--short)}
+.srow.out .meter i{background:var(--short)}
+.link{color:var(--basalt);font-size:14px;text-decoration:underline;text-underline-offset:3px;justify-self:end}
+
+/* history */
+.hrow{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:12px 18px;border-top:1px solid var(--rule);font-size:14px}
+.hrow:first-child{border-top:0}
+.hrow time{color:var(--faint)}
+.hrow .note{color:var(--soft);display:block;margin-top:2px}
+.sel{border:1px solid var(--rule);background:var(--surface);border-radius:var(--r);padding:8px 10px;max-width:240px}
+
+/* dialog */
+dialog{border:0;padding:0;border-radius:12px;width:min(420px,calc(100% - 32px));color:var(--ink);box-shadow:0 20px 60px rgba(32,38,42,.18)}
+dialog::backdrop{background:rgba(32,38,42,.35)}
+dialog[open]{animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.dlg{padding:24px}
+.dlg h2{font-size:19px;font-weight:600;margin:0 0 6px;line-height:1.3}
+.dlg p{margin:0 0 4px;color:var(--soft);font-size:14px}
+.dlg label{display:block;font-size:13px;color:var(--soft);margin:16px 0 6px}
+.dlg input{width:100%;border:1px solid var(--rule);border-radius:var(--r);padding:9px 12px;background:var(--surface)}
+.dlg .foot{display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:8px;margin-top:22px}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.names span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--basalt-tint)}
+.names.has span{background:var(--basalt);color:#fff}
+.alert{margin-top:14px;font-size:14px;color:var(--short)}
+
+/* toast + status */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:#fff;border-radius:8px;padding:10px 14px;font-size:14px;display:flex;gap:16px;align-items:center;transition:opacity .2s,transform .2s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast.bad{background:var(--short)}
+.toast button{color:#fff;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.saving{position:fixed;top:14px;right:16px;font-size:13px;color:var(--soft);opacity:0;transition:opacity .2s}
+.saving.on{opacity:1}
+.notice{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:28px;margin-top:32px;max-width:560px}
+.notice h2{margin:0 0 8px;font-size:18px}
+.notice p{margin:0;color:var(--soft)}
+
+@media (max-width:720px){
+  .page{padding:28px 16px 60px}
+  .row{grid-template-columns:28px 1fr auto;row-gap:10px}
+  .row .items{grid-column:1 / -1;order:1}
+  .srow{grid-template-columns:1fr auto;row-gap:8px}
+  .srow .meter{grid-column:1 / -1;order:3}
+  .srow .link{display:none}
+  .hrow{grid-template-columns:1fr}
+  nav{gap:22px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="saving" id="saving" aria-live="polite">Saving…</div>
+
+<main class="page">
+  <div class="head">
+    <div>
+      <h1>Equipment register</h1>
+      <div class="conn" id="conn">Loading…</div>
+    </div>
+    <div class="acts">
+      <button class="btn" id="addPerson">Add person</button>
+      <button class="btn" id="addItem">Add item</button>
+    </div>
+  </div>
+  <p class="hint">Tap an item next to a name to give it or take it back. Tick the circle once you have checked with that person.</p>
+
+  <nav id="nav">
+    <button data-v="people" aria-current="true">People</button>
+    <button data-v="stock">Stock</button>
+    <button data-v="history">History</button>
+  </nav>
+
+  <section id="view"></section>
+</main>
+
+<dialog id="dlg"><form method="dialog" class="dlg" id="dlgBody"></form></dialog>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
+
+<script>
+const TICK = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* Saves to the site's own backend (netlify/functions/api.mjs) */
+const call = (fn, ...a) => fetch('/api', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: fn, args: a })
+}).then(r => r.json(), () => Promise.reject('not-connected'))
+  .then(j => j.ok ? j.data : Promise.reject(j.error || 'Something went wrong'));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+
+let D = null, view = 'people', q = '', filt = 'all', who = '', busy = false;
+
+const given = name => D.people.filter(p => p.issued[name]).length;
+const inStore = it => it.total - given(it.name);
+
+/* ---------- feedback ---------- */
+function toast(msg, bad, undo) {
+  const t = $('toast'); $('tmsg').textContent = msg;
+  t.className = 'toast on' + (bad ? ' bad' : '');
+  $('tundo').hidden = !undo;
+  $('tundo').onclick = () => { t.className = 'toast'; undo(); };
+  clearTimeout(t._t); t._t = setTimeout(() => t.className = 'toast', undo ? 5000 : 2600);
+}
+
+async function run(fn, args, ok, undo) {
+  if (busy) return; busy = true; $('saving').classList.add('on');
+  try { D = await call(fn, ...args); render(); if (ok) toast(ok, false, undo); }
+  catch (e) {
+    if (e === 'not-connected') return notConnected();
+    toast(String(e), true);
+  }
+  finally { busy = false; $('saving').classList.remove('on'); }
+}
+
+function notConnected() {
+  $('conn').textContent = 'Not connected';
+  ['nav'].map($).concat([...document.querySelectorAll('.hint,.acts')]).forEach(el => el.style.display = 'none');
+  if (D) return toast('Could not save. Check your internet and try again.', true);
+  $('view').innerHTML = `<div class="notice"><h2>Can't reach the server</h2>
+    <p>Check your internet connection and reload. If you opened the file from your computer, open your Netlify link instead.</p>
+    <p style="margin-top:14px"><button class="btn solid" onclick="location.reload()">Reload</button></p></div>`;
+}
+
+/* ---------- render ---------- */
+function render() {
+  $('conn').innerHTML = `<span class="live"></span>Saved online. Everyone with this link sees the same list.`;
+  document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.v === view));
+  ({ people, stock, history })[view]();
+}
+
+function people() {
+  const asked = D.people.filter(p => p.asked).length, n = D.people.length;
+  const rows = D.people.filter(p => (!q || p.name.toLowerCase().includes(q.toLowerCase())) &&
+    (filt === 'all' || (filt === 'asked' ? p.asked : !p.asked)));
+  const f = (k, label, c) => `<button data-f="${k}" aria-pressed="${filt === k}">${label}<b>${c}</b></button>`;
+  $('view').innerHTML = `
+    <div class="bar">
+      <input class="search" id="q" type="search" placeholder="Search by name" value="${esc(q)}" aria-label="Search by name">
+      <div class="filters" role="group" aria-label="Filter">${f('all', 'Everyone', n)}${f('todo', 'To ask', n - asked)}${f('asked', 'Asked', asked)}</div>
+      ${asked ? '<button class="newround" id="reset">Start new round</button>' : ''}
+    </div>
+    <div class="track" title="${asked} of ${n} asked"><i style="width:${n ? asked / n * 100 : 0}%"></i></div>
+    <div class="list">${rows.map(p => {
+      const has = D.items.filter(i => p.issued[i.name]).length;
+      return `<div class="row ${p.asked ? 'asked' : ''}">
+        <button class="tick" data-ask="${esc(p.name)}" aria-pressed="${p.asked}" title="${p.asked ? 'Asked. Tap to undo' : 'Mark as asked'}">${TICK}</button>
+        <button class="who" data-who="${esc(p.name)}">${esc(p.name)}</button>
+        <div class="items">${D.items.map(i => {
+          const h = p.issued[i.name], none = !h && inStore(i) <= 0;
+          return `<button class="item ${h ? 'has' : ''} ${none ? 'none' : ''}" data-p="${esc(p.name)}" data-i="${esc(i.name)}"
+            aria-pressed="${h}" title="${h ? 'Has it' + (p.dates[i.name] ? ' since ' + esc(p.dates[i.name]) : '') : none ? 'None left in store' : 'Not given'}">${esc(i.name)}</button>`;
+        }).join('')}</div>
+        <div class="count">${has} of ${D.items.length}</div>
+      </div>`;
+    }).join('') || `<div class="empty">${D.people.length ? 'No one matches that search.' : 'No one in the list yet. Use Add person to start.'}</div>`}</div>
+    <div class="key"><span class="k1">Has it</span><span class="k2">Not given</span></div>`;
+
+  const qi = $('q');
+  qi.oninput = e => { q = e.target.value; const s = e.target.selectionStart; people(); const n2 = $('q'); n2.focus(); n2.setSelectionRange(s, s); };
+  if ($('reset')) $('reset').onclick = () => ask({
+    title: 'Start a new round?', body: '<p>All ticks will be cleared so you can check with everyone again. Equipment records stay as they are.</p>',
+    ok: 'Clear ticks', go: () => run('resetAsked', [], 'Ticks cleared')
+  });
+}
+
+function stock() {
+  $('view').innerHTML = `<div class="bar"><span class="left">${D.items.length} items. Select one to see who has it or change the total.</span></div>
+    <div class="list">${D.items.map(i => {
+      const g = given(i.name), l = i.total - g;
+      return `<div class="srow ${l <= 0 ? 'out' : ''}">
+        <button class="sname" data-item="${esc(i.name)}" style="text-align:left">${esc(i.name)}</button>
+        <div class="meter" title="${g} given out"><i style="width:${i.total ? g / i.total * 100 : 0}%"></i></div>
+        <div class="left"><strong>${l}</strong>in store of ${i.total}</div>
+        <button class="link" data-item="${esc(i.name)}">Details</button>
+      </div>`;
+    }).join('') || '<div class="empty">No items yet. Use Add item to start.</div>'}</div>`;
+}
+
+function history() {
+  const L = D.log.filter(l => !who || l.person === who);
+  $('view').innerHTML = `<div class="bar">
+      <select class="sel" id="who" aria-label="Show history for"><option value="">Everyone</option>${D.people.map(p =>
+        `<option ${p.name === who ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+      <button class="newround" id="csv">Download backup (CSV)</button></div>
+    <div class="list">${L.map(hrow).join('') || '<div class="empty">Nothing recorded yet.</div>'}</div>`;
+  $('who').onchange = e => { who = e.target.value; history(); };
+  $('csv').onclick = backup;
+}
+function hrow(l) {
+  const t = l.action === 'Issued' ? `${esc(l.item)} given to ${esc(l.person)}`
+    : l.action === 'Returned' ? `${esc(l.item)} returned by ${esc(l.person)}`
+    : esc([l.action, l.item !== '—' ? l.item : '', l.person !== '—' ? l.person : ''].filter(Boolean).join(', '));
+  return `<div class="hrow"><time>${esc(l.date)}</time><div>${t}${l.note ? `<span class="note">${esc(l.note)}</span>` : ''}</div></div>`;
+}
+
+function backup() {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = [['Name', 'Asked', ...D.items.map(i => i.name)].map(q).join(',')];
+  D.people.forEach(p => lines.push([p.name, p.asked ? 'Yes' : 'No', ...D.items.map(i => p.issued[i.name] ? 'Yes' : 'No')].map(q).join(',')));
+  lines.push('', ['Item', 'Total', 'Given out', 'In store'].map(q).join(','));
+  D.items.forEach(i => lines.push([i.name, i.total, given(i.name), inStore(i)].map(q).join(',')));
+  lines.push('', ['Date', 'Person', 'Item', 'Action', 'Note'].map(q).join(','));
+  D.log.forEach(l => lines.push([l.date, l.person, l.item, l.action, l.note].map(q).join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+  a.download = 'equipment-register-' + today() + '.csv';
+  a.click();
+}
+
+/* ---------- dialogs ---------- */
+function ask({ title, body = '', ok, cancel = 'Cancel', danger, go, focus }) {
+  $('dlgBody').innerHTML = `<h2>${title}</h2>${body}
+    <div class="foot">
+    ${ok ? `<button class="btn ${danger === 'quiet' ? 'danger' : 'solid'}" value="ok" id="okb" ${danger === true ? 'style="background:var(--short);border-color:var(--short);color:#fff"' : ''}>${ok}</button>` : ''}
+    ${cancel ? `<button class="btn" value="cancel" formnovalidate>${cancel}</button>` : ''}</div>`;
+  const d = $('dlg');
+  d.onclose = () => { if (d.returnValue === 'ok' && go) go(); };
+  d.returnValue = ''; d.showModal();
+  if (focus && $(focus)) $(focus).focus();
+}
+
+function giveOrTake(name, item) {
+  const p = D.people.find(x => x.name === name), it = D.items.find(x => x.name === item);
+  const has = p.issued[item], l = inStore(it);
+  if (!has && l <= 0) {
+    const holders = D.people.filter(x => x.issued[item]);
+    return ask({ title: `No ${esc(item)} left in store`,
+      body: `<p>All ${it.total} are given out. Take one back first, or raise the total in Stock.</p>
+        <label>Who has it</label><div class="names has">${holders.map(h => `<span>${esc(h.name)}</span>`).join('')}</div>`,
+      cancel: 'Close' });
+  }
+  const verb = has ? 'Take back' : 'Give';
+  ask({
+    title: has ? `Take back ${esc(item)} from ${esc(name)}` : `Give ${esc(item)} to ${esc(name)}`,
+    body: `<p>${has ? `Given on ${esc(p.dates[item] || 'an earlier date')}. ${l + 1} will be in store after this.` : `${l} in store now, ${l - 1} after this.`}</p>
+      <label for="dt">Date</label><input type="date" id="dt" value="${today()}">
+      <label for="nt">Note (optional)</label><input id="nt" placeholder="${has ? 'For example, returned damaged' : 'For example, for Nainpur sampling'}" autocomplete="off">
+      ${!has && l === 1 ? '<div class="alert">This is the last one in store.</div>' : ''}`,
+    ok: verb,
+    go: () => {
+      const v = !has, dt = $('dt').value, nt = $('nt').value;
+      run('setIssued', [name, item, v, nt, dt], v ? `${item} given to ${name}` : `${item} taken back from ${name}`,
+        () => run('setIssued', [name, item, !v, 'Undo', dt], 'Undone'));
+    }
+  });
+}
+
+function personInfo(name) {
+  const p = D.people.find(x => x.name === name);
+  const has = D.items.filter(i => p.issued[i.name]);
+  const L = D.log.filter(l => l.person === name).slice(0, 8);
+  ask({
+    title: esc(name),
+    body: `<p>${p.asked ? 'Asked this round' : 'Not asked yet this round'}</p>
+      <label>Has ${has.length} of ${D.items.length}</label>
+      <div class="names has">${has.map(i => `<span>${esc(i.name)}</span>`).join('') || '<span style="background:var(--basalt-tint);color:var(--soft)">Nothing</span>'}</div>
+      <label>Recent changes</label>
+      <div class="list" style="max-height:220px;overflow:auto">${L.map(hrow).join('') || '<div class="empty" style="padding:16px">Nothing recorded yet.</div>'}</div>`,
+    ok: 'Remove from list', danger: 'quiet', cancel: 'Close',
+    go: () => {
+      if (has.length) return toast(`${name} still has ${has.length} item${has.length > 1 ? 's' : ''}. Take them back first.`, true);
+      setTimeout(() => ask({ title: `Remove ${esc(name)}?`, body: '<p>Their past records stay in the Log tab.</p>',
+        ok: 'Remove', danger: true, go: () => run('removeSurveyor', [name], `${name} removed`) }), 50);
+    }
+  });
+}
+
+function itemInfo(item) {
+  const it = D.items.find(x => x.name === item);
+  const holders = D.people.filter(p => p.issued[item]);
+  ask({
+    title: esc(item),
+    body: `<p>${inStore(it)} in store, ${holders.length} given out.</p>
+      <label>Who has it</label>
+      <div class="names has">${holders.map(p => `<span>${esc(p.name)}</span>`).join('') || '<span style="background:var(--basalt-tint);color:var(--soft)">No one</span>'}</div>
+      <label for="tt">Total you own</label><input type="number" id="tt" min="${holders.length}" value="${it.total}">`,
+    ok: 'Save total', cancel: 'Close',
+    go: () => { const v = $('tt').value; if (+v !== it.total) run('updateTotal', [item, v], `${item} total set to ${v}`); }
+  });
+}
+
+$('addPerson').onclick = () => D && ask({
+  title: 'Add person', body: '<label for="nm">Name</label><input id="nm" autocomplete="off" required>',
+  ok: 'Add person', focus: 'nm', go: () => { const n = $('nm').value.trim(); if (n) run('addSurveyor', [n], `${n} added`); }
+});
+$('addItem').onclick = () => D && ask({
+  title: 'Add item', body: `<p>It will be added for everyone as not given.</p>
+    <label for="nm">Item name</label><input id="nm" autocomplete="off" required>
+    <label for="ct">How many you own</label><input id="ct" type="number" min="0" value="1">`,
+  ok: 'Add item', focus: 'nm', go: () => { const n = $('nm').value.trim(); if (n) run('addItem', [n, $('ct').value], `${n} added`); }
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !D) return;
+  if (b.closest('#nav')) { view = b.dataset.v; render(); }
+  else if (b.dataset.f) { filt = b.dataset.f; people(); }
+  else if (b.dataset.p) giveOrTake(b.dataset.p, b.dataset.i);
+  else if (b.dataset.ask) { const p = D.people.find(x => x.name === b.dataset.ask);
+    run('setAsked', [p.name, !p.asked], p.asked ? `${p.name} unticked` : `${p.name} marked as asked`); }
+  else if (b.dataset.who) personInfo(b.dataset.who);
+  else if (b.dataset.item) itemInfo(b.dataset.item);
+});
+
+run('getData', []);
+window.addEventListener('focus', () => { if (D && !busy && !$('dlg').open) call('getData').then(d => { D = d; render(); }).catch(() => {}); });
+</script>
+</body>
+</html>
